@@ -164,7 +164,7 @@
 
 <script>
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute } from '#imports'
 import { 
   RobotOutlined, 
   UserOutlined, 
@@ -1465,7 +1465,7 @@ export default {
 }
 
 /* 暗色主题适配 */
-:global(.dark-theme) .ai-floating-button {
+.dark-theme .ai-floating-button {
   background: rgba(31, 41, 55, 0.9);
   border-color: rgba(99, 102, 241, 0.3);
   
@@ -1474,22 +1474,22 @@ export default {
   }
 }
 
-:global(.dark-theme) .ai-chat-panel {
+.dark-theme .ai-chat-panel {
   background: rgba(31, 41, 55, 0.95);
   border-color: rgba(99, 102, 241, 0.3);
 }
 
-:global(.dark-theme) .panel-header {
+.dark-theme .panel-header {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
   border-bottom-color: rgba(99, 102, 241, 0.2);
 }
 
-:global(.dark-theme) .quick-suggestions {
+.dark-theme .quick-suggestions {
   background: rgba(99, 102, 241, 0.08);
   border-top-color: rgba(99, 102, 241, 0.2);
 }
 
-:global(.dark-theme) .input-area {
+.dark-theme .input-area {
   background: rgba(99, 102, 241, 0.05);
   border-top-color: rgba(99, 102, 241, 0.2);
   
@@ -1506,7 +1506,7 @@ export default {
 }
 
 /* 暗色主题下的Markdown样式 */
-:global(.dark-theme) .ai-floating-container .markdown-content {
+.dark-theme .ai-floating-container .markdown-content {
   color: #e5e7eb;
   
   h1, h2, h3, h4, h5, h6 {

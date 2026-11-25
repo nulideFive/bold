@@ -5,7 +5,7 @@
         <p class="eyebrow">我的一方小天地</p>
         <h1 id="intro-title">写文章<br><span>留想法</span></h1>
         <p class="intro-description">把日常与热爱<br>整理成喜欢的样子。</p>
-        <router-link class="write-link" to="/editor">写下此刻 <span aria-hidden="true">↗</span></router-link>
+        <NuxtLink class="write-link" to="/editor">写下此刻 <span aria-hidden="true">↗</span></NuxtLink>
       </div>
 
       <div class="notebook-book">
@@ -15,16 +15,16 @@
         <article v-if="featuredArticle" :key="featuredArticle.id" class="featured-note">
           <button type="button" class="note-surface" :disabled="!remainingNotes.length" :aria-label="remainingNotes.length ? `下一篇：${remainingNotes[0].title}` : '已经是最后一篇笔记'" @click="selectNote(pageIndex + 1, $event)"></button>
           <p class="note-caption">我的笔记 · {{ featuredArticle.category || '日常笔记' }}</p>
-          <h2><router-link :to="`/article/${featuredArticle.id}`">{{ featuredArticle.title }}</router-link></h2>
+          <h2><NuxtLink :to="`/article/${featuredArticle.id}`">{{ featuredArticle.title }}</NuxtLink></h2>
           <div class="note-cover">
             <img :src="featuredArticle.cover || landscape" :alt="featuredArticle.cover ? featuredArticle.title : '薄雾中的山峦与湖畔木屋'" width="1400" height="933" fetchpriority="high" />
             <span>{{ remainingNotes.length ? '点击纸面，翻到下一篇' : '已经翻到最后一篇' }} <ArrowRightOutlined v-if="remainingNotes.length" aria-hidden="true" /></span>
           </div>
           <p class="note-excerpt">{{ featuredArticle.excerpt }}</p>
           <div class="note-footer"><span class="category-pill">{{ featuredArticle.category || '随笔' }}</span><span v-for="tag in featuredArticle.tags?.slice(0, 2)" :key="tag"># {{ tag }}</span></div>
-          <div class="note-reading"><time :datetime="featuredArticle.date">{{ formatDate(featuredArticle.date) }}</time><router-link :to="`/article/${featuredArticle.id}`">阅读全文 <ArrowRightOutlined aria-hidden="true" /></router-link></div>
+          <div class="note-reading"><time :datetime="featuredArticle.date">{{ formatDate(featuredArticle.date) }}</time><NuxtLink :to="`/article/${featuredArticle.id}`">阅读全文 <ArrowRightOutlined aria-hidden="true" /></NuxtLink></div>
         </article>
-        <article v-else key="empty" class="featured-note empty-note"><p class="note-caption">日常笔记</p><h2>第一篇，写给今天。</h2><router-link to="/editor">开始写文章 ↗</router-link></article>
+        <article v-else key="empty" class="featured-note empty-note"><p class="note-caption">日常笔记</p><h2>第一篇，写给今天。</h2><NuxtLink to="/editor">开始写文章 ↗</NuxtLink></article>
         </Transition>
         </div>
         <nav v-if="latestArticles.length > 1" class="note-controls" aria-label="切换笔记">
@@ -43,33 +43,36 @@
         <p class="note-caption">归类与整理</p>
         <details><summary>分类 <span aria-hidden="true">↗</span></summary><div class="organize-links"><button v-for="category in articleStore.categories" :key="category" @click="browseCategory(category)">{{ category }}</button></div></details>
         <details><summary>标签 <span aria-hidden="true">↗</span></summary><div class="organize-links"><button v-for="tag in articleStore.tags" :key="tag" @click="browseTag(tag)"># {{ tag }}</button></div></details>
-        <router-link class="archive-link" to="/articles">翻翻全部文章 <span aria-hidden="true">→</span></router-link>
+        <NuxtLink class="archive-link" to="/articles">翻翻全部文章 <span aria-hidden="true">→</span></NuxtLink>
       </aside>
     </section>
 
     <section class="latest-articles" aria-labelledby="articles-title">
-      <div class="section-heading"><div><p class="eyebrow">慢慢记录，常常回看</p><h2 id="articles-title">最近更新<span>{{ articleStore.articles.length }} 篇笔记</span></h2></div><router-link class="text-link" to="/articles">全部文章 <span aria-hidden="true">→</span></router-link></div>
+      <div class="section-heading"><div><p class="eyebrow">慢慢记录，常常回看</p><h2 id="articles-title">最近更新<span>{{ articleStore.articles.length }} 篇笔记</span></h2></div><NuxtLink class="text-link" to="/articles">全部文章 <span aria-hidden="true">→</span></NuxtLink></div>
       <div class="article-rows">
         <article v-for="article in latestArticles" :key="article.id" class="article-row">
           <div class="article-meta"><span>{{ article.category || '随笔' }}</span><time :datetime="article.date">{{ formatDate(article.date) }}</time></div>
-          <h3><router-link :to="`/article/${article.id}`">{{ article.title }}</router-link></h3>
+          <h3><NuxtLink :to="`/article/${article.id}`">{{ article.title }}</NuxtLink></h3>
           <p>{{ article.excerpt }}</p>
-          <div class="article-bottom"><span v-if="article.readTime">约 {{ article.readTime }} 分钟阅读</span><router-link :to="`/article/${article.id}`" :aria-label="`阅读：${article.title}`">读下去 <span aria-hidden="true">↗</span></router-link></div>
+          <div class="article-bottom"><span v-if="article.readTime">约 {{ article.readTime }} 分钟阅读</span><NuxtLink :to="`/article/${article.id}`" :aria-label="`阅读：${article.title}`">读下去 <span aria-hidden="true">↗</span></NuxtLink></div>
         </article>
       </div>
-      <p v-if="!latestArticles.length" class="empty-note">还没有文章，<router-link to="/editor">写下第一篇笔记</router-link>。</p>
+      <p v-if="!latestArticles.length" class="empty-note">还没有文章，<NuxtLink to="/editor">写下第一篇笔记</NuxtLink>。</p>
     </section>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { useHead } from '#imports'
+import { computed, ref, watch } from 'vue'
 import { ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons-vue'
-import { useRouter } from 'vue-router'
+import { useRouter } from '#imports'
 import { useArticleStore } from '@/stores/article'
 import dayjs from 'dayjs'
 // Landscape photograph served locally; source: images.unsplash.com/photo-1470770841072-f978cf4d019e.
 import landscape from '@/assets/images/notes-landscape.jpg'
+
+useHead({ title: '首页 · 匠匠的博客' })
 
 const articleStore = useArticleStore()
 const router = useRouter()
@@ -113,15 +116,7 @@ const browseTag = tag => {
   router.push('/articles')
 }
 
-onMounted(async () => {
-  try {
-    const { mockArticles } = await import('@/mock/articles.js')
-    articleStore.setArticles(mockArticles)
-  } catch (error) {
-    console.error('Failed to load articles:', error)
-    articleStore.initArticles()
-  }
-})
+
 </script>
 
 <style lang="less" scoped>

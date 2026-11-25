@@ -8,10 +8,10 @@
             <!-- 面包屑导航 -->
             <a-breadcrumb class="breadcrumb">
               <a-breadcrumb-item>
-                <router-link to="/">首页</router-link>
+                <NuxtLink to="/">首页</NuxtLink>
               </a-breadcrumb-item>
               <a-breadcrumb-item>
-                <router-link to="/articles">文章列表</router-link>
+                <NuxtLink to="/articles">文章列表</NuxtLink>
               </a-breadcrumb-item>
               <a-breadcrumb-item>{{ article?.title }}</a-breadcrumb-item>
             </a-breadcrumb>
@@ -197,12 +197,12 @@
 
 <script>
 import { ref, computed, onMounted, watch, h, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useHead } from '#imports'
 import { useArticleStore } from '@/stores/article'
 import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
 import MarkdownIt from 'markdown-it'
-import Prism from 'prismjs'
+import Prism from '@/utils/prism'
 import {
   CalendarOutlined,
   TagOutlined,
@@ -214,8 +214,6 @@ import {
   LeftOutlined,
   RightOutlined
 } from '@ant-design/icons-vue'
-
-// Prism.js已在main.js中全局导入
 
 export default {
   name: 'ArticleDetail',
@@ -238,6 +236,7 @@ export default {
     // 响应式数据定义
     const loading = ref(false) // 加载状态
     const article = ref(null) // 当前文章数据
+    useHead(() => ({ title: (article.value?.title || '文章详情') + ' · 匠匠的博客' }))
     const tableOfContents = ref([]) // 文章目录
     
     // 初始化 Markdown 解析器
@@ -282,7 +281,7 @@ export default {
     
     // 监听文章内容变化，执行语法高亮
     watch(article, () => {
-      if (article.value) {
+      if (article.value && import.meta.client) {
         nextTick(() => {
           try {
             // 使用标准的Prism.js高亮
@@ -351,19 +350,13 @@ export default {
       
       try {
         // 从状态管理中获取文章
-        let foundArticle = articleStore.getArticleById(articleId)
-        
-        if (!foundArticle) {
-          // 如果文章不存在，这里可以添加 API 调用逻辑
-          // 目前使用示例数据
-          foundArticle = await loadSampleArticle(articleId)
-        }
+        const foundArticle = articleStore.getArticleById(articleId) || null
         
         article.value = foundArticle
         articleStore.setCurrentArticle(foundArticle)
         
         // 文章加载完成后，解析目录
-        if (foundArticle) {
+        if (foundArticle && import.meta.client) {
           await nextTick() // 等待 DOM 更新
           extractTableOfContents()
         }
@@ -372,130 +365,6 @@ export default {
         message.error('加载文章失败')
       } finally {
         loading.value = false
-      }
-    }
-    
-    // 加载示例文章数据（实际项目中应该是 API 调用）
-    const loadSampleArticle = async (articleId) => {
-      // 模拟 API 延迟
-      await new Promise(resolve => setTimeout(resolve, 500))
-      
-      const sampleContent = `
-# Vue 3 Composition API 实践指南
-
-Vue 3 引入了 Composition API，这是一个全新的逻辑复用和代码组织方式。本文将详细介绍如何在实际项目中使用 Composition API。
-
-## 什么是 Composition API
-
-Composition API 是 Vue 3 中新增的一套 API，它提供了一种更灵活的方式来组织组件逻辑。
-
-### 基本语法
-
-\`\`\`javascript
-import { ref, reactive, computed, watch } from 'vue'
-
-export default {
-  setup() {
-    // 响应式数据
-    const count = ref(0)
-    const state = reactive({
-      name: 'Vue 3',
-      version: '3.0'
-    })
-    
-    // 计算属性
-    const doubleCount = computed(() => count.value * 2)
-    
-    // 监听器
-    watch(count, (newValue, oldValue) => {
-      console.log(\`count changed from \${oldValue} to \${newValue}\`)
-    })
-    
-    // 方法
-    const increment = () => {
-      count.value++
-    }
-    
-    return {
-      count,
-      state,
-      doubleCount,
-      increment
-    }
-  }
-}
-\`\`\`
-
-## 响应式系统
-
-Vue 3 的响应式系统进行了重构，提供了更好的性能和 TypeScript 支持。
-
-### ref 和 reactive
-
-- \`ref\`: 用于创建基本类型的响应式数据
-- \`reactive\`: 用于创建对象类型的响应式数据
-
-\`\`\`javascript
-// ref 示例
-const count = ref(0)
-console.log(count.value) // 访问值需要使用 .value
-
-// reactive 示例
-const user = reactive({
-  name: 'John',
-  age: 30
-})
-console.log(user.name) // 直接访问属性
-\`\`\`
-
-## 生命周期钩子
-
-Composition API 提供了对应的生命周期钩子函数：
-
-\`\`\`javascript
-import { onMounted, onUpdated, onUnmounted } from 'vue'
-
-export default {
-  setup() {
-    onMounted(() => {
-      console.log('组件已挂载')
-    })
-    
-    onUpdated(() => {
-      console.log('组件已更新')
-    })
-    
-    onUnmounted(() => {
-      console.log('组件即将卸载')
-    })
-  }
-}
-\`\`\`
-
-## 最佳实践
-
-1. **逻辑复用**: 使用组合式函数来复用逻辑
-2. **TypeScript 支持**: Composition API 对 TypeScript 有更好的支持
-3. **性能优化**: 合理使用 \`readonly\`、\`shallowRef\` 等 API
-
-## 总结
-
-Composition API 为 Vue 3 带来了更强大的逻辑复用能力和更好的 TypeScript 支持。虽然学习曲线稍陡，但掌握后能大大提升开发效率。
-      `
-      
-      return {
-        id: articleId,
-        title: 'Vue 3 Composition API 实践指南',
-        content: sampleContent.trim(),
-        excerpt: '详细介绍 Vue 3 Composition API 的使用方法和最佳实践，包括响应式系统、生命周期钩子和逻辑复用等内容。',
-        date: '2024-01-15',
-        category: 'Vue.js',
-        tags: ['Vue3', 'JavaScript', 'Frontend'],
-        readTime: 8,
-        views: 1250,
-        likes: 42,
-        liked: false,
-        favorited: false
       }
     }
     
@@ -573,34 +442,11 @@ Composition API 为 Vue 3 带来了更强大的逻辑复用能力和更好的 Ty
       }
     }, { immediate: true })
     
-    // 组件挂载时初始化
     onMounted(() => {
-      // 确保有示例数据
-      if (articleStore.articles.length === 0) {
-        const sampleArticles = [
-          {
-            id: '1',
-            title: 'Vue 3 Composition API 实践指南',
-            excerpt: '详细介绍 Vue 3 Composition API 的使用方法和最佳实践...',
-            content: '',
-            date: '2024-01-15',
-            category: 'Vue.js',
-            tags: ['Vue3', 'JavaScript', 'Frontend']
-          },
-          {
-            id: '2',
-            title: 'JavaScript ES2023 新特性解析',
-            excerpt: '探索 JavaScript ES2023 版本中引入的新功能和语法特性...',
-            content: '',
-            date: '2024-01-10',
-            category: 'JavaScript',
-            tags: ['ES2023', 'JavaScript']
-          }
-        ]
-        articleStore.setArticles(sampleArticles)
-      }
+      loadArticle(route.params.id)
     })
-    
+    watch(() => articleStore.articles, () => loadArticle(route.params.id))
+
     return {
       h, // 暴露 h 函数给模板使用
       loading,

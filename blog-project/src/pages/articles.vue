@@ -1,6 +1,6 @@
 <template>
   <div class="article-list inner-page container">
-    <div class="page-heading"><div><h1>翻翻<span>旧笔记。</span></h1><p>技术、实践与日常，在这里慢慢积累。</p></div><router-link class="quiet-link" to="/editor">写一篇新文章 <ArrowRightOutlined /></router-link></div>
+    <div class="page-heading"><div><h1>翻翻<span>旧笔记。</span></h1><p>技术、实践与日常，在这里慢慢积累。</p></div><NuxtLink class="quiet-link" to="/editor">写一篇新文章 <ArrowRightOutlined /></NuxtLink></div>
     <div class="archive-layout">
       <aside class="archive-sidebar" aria-label="文章筛选">
         <form class="archive-search" role="search" @submit.prevent="onSearch"><label for="archive-search">找一篇笔记</label><div><input id="archive-search" v-model="searchInput" type="search" placeholder="标题或正文关键词" /><button type="submit" aria-label="搜索文章"><SearchOutlined /></button></div></form>
@@ -12,9 +12,9 @@
         <div v-if="hasActiveFilters" class="active-filters"><span v-if="articleStore.searchKeyword">搜索：{{ articleStore.searchKeyword }}</span><span v-for="tag in selectedTags" :key="tag"># {{ tag }}</span><button @click="clearFilters">清除筛选 <CloseOutlined /></button></div>
         <article v-for="article in pagedArticles" :key="article.id" class="archive-entry">
           <div class="entry-meta"><span>{{ article.category || '随笔' }}</span><time :datetime="article.date">{{ formatDate(article.date) }}</time></div>
-          <h3><router-link :to="`/article/${article.id}`">{{ article.title }}</router-link></h3>
+          <h3><NuxtLink :to="`/article/${article.id}`">{{ article.title }}</NuxtLink></h3>
           <p>{{ article.excerpt }}</p>
-          <div class="entry-bottom"><span v-if="article.readTime">{{ article.readTime }} 分钟阅读</span><span><EyeOutlined /> {{ article.views || 0 }}</span><span><LikeOutlined /> {{ article.likes || 0 }}</span><router-link :to="`/article/${article.id}`">阅读全文 <ArrowRightOutlined /></router-link></div>
+          <div class="entry-bottom"><span v-if="article.readTime">{{ article.readTime }} 分钟阅读</span><span><EyeOutlined /> {{ article.views || 0 }}</span><span><LikeOutlined /> {{ article.likes || 0 }}</span><NuxtLink :to="`/article/${article.id}`">阅读全文 <ArrowRightOutlined /></NuxtLink></div>
         </article>
         <div v-if="!pagedArticles.length" class="archive-empty"><SearchOutlined /><h3>还没找到这篇笔记</h3><p>换个关键词，或清除筛选看看。</p><button class="soft-button" @click="clearFilters">查看全部文章</button></div>
         <nav v-if="pageCount > 1" class="archive-pagination" aria-label="文章分页"><button class="soft-button" :disabled="page === 1" @click="page--">上一页</button><span>{{ page }} / {{ pageCount }}</span><button class="soft-button" :disabled="page === pageCount" @click="page++">下一页</button></nav>
@@ -24,10 +24,13 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { useHead } from '#imports'
+import { ref, computed, watch } from 'vue'
 import { ArrowRightOutlined, SearchOutlined, CloseOutlined, EyeOutlined, LikeOutlined } from '@ant-design/icons-vue'
 import { useArticleStore } from '@/stores/article'
 import dayjs from 'dayjs'
+
+useHead({ title: '文章归档 · 匠匠的博客' })
 
 const articleStore = useArticleStore()
 const searchInput = ref(articleStore.searchKeyword)
@@ -50,16 +53,7 @@ const clearFilters = () => {
 }
 watch(() => articleStore.searchKeyword, value => { searchInput.value = value })
 watch(() => [articleStore.searchKeyword, selectedCategory.value, selectedTags.value, articleStore.articles], () => { page.value = 1 })
-onMounted(async () => {
-  try {
-    const { mockArticles } = await import('@/mock/articles.js')
-    const published = articleStore.loadPublishedArticles()
-    articleStore.setArticles([...published, ...mockArticles.filter(article => !published.some(item => item.id === article.id))])
-  } catch (error) {
-    console.error('Failed to load articles:', error)
-    articleStore.initArticles()
-  }
-})
+
 </script>
 
 <style lang="less" scoped>

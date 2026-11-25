@@ -6,7 +6,7 @@
       </a-layout-header>
       
       <a-layout-content class="content">
-        <router-view />
+        <NuxtPage />
       </a-layout-content>
       
       <a-layout-footer class="footer">
@@ -15,7 +15,7 @@
     </a-layout>
     
     <!-- AI助手悬浮窗 -->
-    <AIFloatingButton />
+    <ClientOnly><AIFloatingButton /></ClientOnly>
   </div>
 </template>
 

@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { mockArticles } from '../mock/articles.js'
 
 export const useArticleStore = defineStore('article', () => {
-  const articles = ref([])
+  const articles = ref(mockArticles.map(article => ({ ...article, tags: [...article.tags] })))
   const currentArticle = ref(null)
   const searchKeyword = ref('')
   const selectedCategory = ref('')
@@ -19,7 +20,7 @@ export const useArticleStore = defineStore('article', () => {
   })
 
   const filteredArticles = computed(() => {
-    let filtered = articles.value
+    let filtered = [...articles.value]
 
     if (searchKeyword.value) {
       const keyword = searchKeyword.value.toLowerCase()
@@ -67,8 +68,13 @@ export const useArticleStore = defineStore('article', () => {
   }
 
   const loadPublishedArticles = () => {
-    const publishedArticles = JSON.parse(localStorage.getItem('publishedArticles') || '[]')
-    return publishedArticles
+    if (typeof window === 'undefined') return []
+    try {
+      const published = JSON.parse(localStorage.getItem('publishedArticles') || '[]')
+      return Array.isArray(published) ? published.filter(article => article && typeof article.id === 'string' && typeof article.title === 'string' && typeof article.content === 'string') : []
+    } catch {
+      return []
+    }
   }
 
   const addArticle = (article) => {
@@ -76,17 +82,9 @@ export const useArticleStore = defineStore('article', () => {
   }
 
   const initArticles = () => {
-    // 如果还没有文章，先加载mock数据
-    if (articles.value.length === 0) {
-      // 导入mock数据
-      import('@/mock/articles.js').then(({ mockArticles }) => {
-        articles.value = [...mockArticles]
-      })
-    }
-    
     // 合并模拟数据和本地发布的文章
     const publishedArticles = loadPublishedArticles()
-    const allArticles = [...publishedArticles, ...articles.value]
+    const allArticles = [...publishedArticles, ...articles.value, ...mockArticles]
     
     // 去重并按日期排序
     const uniqueArticles = allArticles.reduce((acc, current) => {

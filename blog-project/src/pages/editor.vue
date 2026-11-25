@@ -179,10 +179,11 @@
 
 <script>
 import { ref, computed, nextTick, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useHead, useState } from '#imports'
+import { useArticleStore } from '@/stores/article'
 import { message } from 'ant-design-vue'
 import MarkdownIt from 'markdown-it'
-import Prism from 'prismjs'
+import Prism from '@/utils/prism'
 import dayjs from 'dayjs'
 import {
   BoldOutlined,
@@ -199,8 +200,6 @@ import {
   TagsOutlined,
   CalendarOutlined
 } from '@ant-design/icons-vue'
-
-// Prism.js 已在 main.js 中全局导入
 
 export default {
   name: 'Editor',
@@ -220,7 +219,9 @@ export default {
     CalendarOutlined
   },
   setup() {
+    useHead({ title: '写文章 · 匠匠的博客' })
     const router = useRouter()
+    const articleStore = useArticleStore()
     const textareaRef = ref(null)
     const showPreview = ref(true)
     
@@ -247,9 +248,7 @@ export default {
     ])
     
     // 当前日期
-    const currentDate = computed(() => {
-      return dayjs().format('YYYY年MM月DD日')
-    })
+    const currentDate = useState('editor-current-date', () => dayjs().format('YYYY年MM月DD日'))
     
     // 初始化 Markdown 解析器
     const md = new MarkdownIt({
@@ -292,7 +291,7 @@ export default {
         const htmlContent = md.render(articleForm.value.content)
         
         // 确保DOM更新后执行语法高亮
-        nextTick(() => {
+        if (import.meta.client) nextTick(() => {
           try {
             // 使用标准的Prism.js高亮
             Prism.highlightAll()
@@ -579,6 +578,7 @@ npm run build`
       const existingArticles = JSON.parse(localStorage.getItem('publishedArticles') || '[]')
       existingArticles.unshift(newArticle)
       localStorage.setItem('publishedArticles', JSON.stringify(existingArticles))
+      articleStore.initArticles()
       
       message.success('文章发布成功！')
       
@@ -624,8 +624,8 @@ npm run build`
 </script>
 
 <style lang="less" scoped>
-.editor-container { max-width: 1280px; }
-.editor-header { margin-bottom: 36px; }
+.editor-container { display: flex; flex-direction: column; max-width: 1280px; height: calc(100dvh - 184px); min-height: 520px; padding-top: 24px; padding-bottom: 24px; }
+.editor-header { flex-shrink: 0; margin-bottom: 24px; }
 .editor-header > .container { padding: 0; max-width: none; }
 .header-content { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
 .editor-heading h1 { color: var(--text-color); font-size: clamp(32px, 3.5vw, 48px); font-weight: 700; line-height: 1.4; letter-spacing: -.035em; }
@@ -635,23 +635,23 @@ npm run build`
 .draft-location { align-self: center; color: #68758d; font-size: 11px; }
 .header-actions :deep(.ant-btn) { height: 42px; border-radius: 8px; padding-inline: 18px; border-color: #cad5e8; color: #52678f; background: #ffffffb8; box-shadow: none; }
 .header-actions :deep(.ant-btn-primary) { background: #6176a6; border-color: #6176a6; color: #fff; }
-.editor-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; height: clamp(720px, calc(100dvh - 280px), 960px); gap: 28px; }
-.editor-left, .editor-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; border-radius: 16px; box-shadow: var(--paper-shadow); padding: 30px; }
+.editor-content { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 28px; }
+.editor-left, .editor-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; border-radius: 16px; box-shadow: var(--paper-shadow); padding: 24px; }
 .editor-left > .title-input, .editor-left > .meta-inputs, .editor-toolbar, .editor-footnote, .preview-header { flex-shrink: 0; }
 .markdown-editor { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .editor-right { background: #ffffffb8; }
-.title-input { margin-bottom: 22px; }
+.title-input { margin-bottom: 16px; }
 .title-field { width: 100%; border: 0; border-radius: 0; padding: 4px 0 14px; color: var(--text-color); font-size: 26px; font-weight: 600; line-height: 1.5; box-shadow: none; }
 .title-field:focus { box-shadow: none; }
-.meta-inputs { padding-bottom: 24px; border-bottom: 1px solid #e4e8f1; margin-bottom: 20px; }
+.meta-inputs { padding-bottom: 16px; border-bottom: 1px solid #e4e8f1; margin-bottom: 16px; }
 .meta-inputs :deep(.ant-select-selector) { background: #f7f9fe; border-color: #e0e6f1; border-radius: 8px; color: #52678f; min-height: 36px; }
-.editor-toolbar { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #edf0f6; }
+.editor-toolbar { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #edf0f6; }
 .editor-toolbar :deep(.ant-space) { gap: 6px !important; }
 .editor-toolbar :deep(.ant-btn) { min-width: 32px; min-height: 32px; height: auto; padding: 4px 7px; border: 0; border-radius: 6px; background: #f2f5fb; color: #53688e; box-shadow: none; }
 .editor-toolbar :deep(.ant-btn-primary) { background: #e9eef9; color: #4c638d; }
 .content-textarea { flex: 1; width: 100%; min-height: 0; overflow-y: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; color: #38465f; font: 14px/1.9 'SFMono-Regular', Consolas, monospace; resize: none; }
 .content-textarea:focus { box-shadow: none; }
-.editor-footnote { display: flex; justify-content: space-between; gap: 12px; padding-top: 20px; margin-top: 20px; border-top: 1px solid #edf0f6; color: #68758d; font-size: 11px; }
+.editor-footnote { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid #edf0f6; color: #68758d; font-size: 11px; }
 .preview-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid #dde4f0; }
 .preview-header h2 { font-size: 14px; font-weight: 500; color: #566c94; }
 .preview-header :deep(.ant-switch-checked) { background: #6176a6; }
@@ -670,8 +670,9 @@ npm run build`
   .header-actions :deep(.ant-btn-primary:hover) { background: #50658e; }
 }
 @media (max-width: 1000px) {
+  .editor-container { height: auto; min-height: 0; }
   .editor-content { grid-template-columns: 1fr; height: auto; }
-  .editor-left, .editor-right { height: 720px; }
+  .editor-left, .editor-right { height: 480px; }
 }
 @media (max-width: 700px) {
   .header-content { align-items: flex-start; flex-direction: column; gap: 24px; }

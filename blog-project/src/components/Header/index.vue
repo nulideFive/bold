@@ -1,15 +1,15 @@
 <template>
   <div class="header-container">
     <div class="container header-content">
-      <router-link class="logo" to="/" aria-label="个人博客首页">
+      <NuxtLink class="logo" to="/" aria-label="个人博客首页">
         <span class="logo-mark"><ReadOutlined aria-hidden="true" /></span>
         <span class="logo-copy">个人博客<span class="logo-caption">Notes & thoughts</span></span>
-      </router-link>
+      </NuxtLink>
       <nav class="nav-menu" aria-label="主导航">
-        <router-link to="/" :aria-current="route.path === '/' ? 'page' : undefined">首页</router-link>
-        <router-link to="/articles" :class="{ 'router-link-active': route.path.startsWith('/article/') }" :aria-current="route.path.startsWith('/article') ? 'page' : undefined">文章</router-link>
-        <router-link to="/editor" :aria-current="route.path === '/editor' ? 'page' : undefined">写文章</router-link>
-        <router-link to="/about" :aria-current="route.path === '/about' ? 'page' : undefined">关于</router-link>
+        <NuxtLink to="/" :aria-current="route.path === '/' ? 'page' : undefined">首页</NuxtLink>
+        <NuxtLink to="/articles" :class="{ 'NuxtLink-active': route.path.startsWith('/article/') }" :aria-current="route.path.startsWith('/article') ? 'page' : undefined">文章</NuxtLink>
+        <NuxtLink to="/editor" :aria-current="route.path === '/editor' ? 'page' : undefined">写文章</NuxtLink>
+        <NuxtLink to="/about" :aria-current="route.path === '/about' ? 'page' : undefined">关于</NuxtLink>
       </nav>
       <form class="search-form" role="search" @submit.prevent="onSearch">
         <input id="header-search" v-model="searchValue" type="search" aria-label="搜索文章" placeholder="搜索文章" />
@@ -22,7 +22,7 @@
 <script setup>
 import { ref } from 'vue'
 import { ReadOutlined, SearchOutlined } from '@ant-design/icons-vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from '#imports'
 import { useArticleStore } from '@/stores/article'
 
 const route = useRoute()

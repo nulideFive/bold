@@ -4,8 +4,7 @@
 
 class DeepSeekAPI {
   constructor() {
-    this.baseURL = 'https://api.deepseek.com/v1/chat/completions'
-    this.apiKey = import.meta.env.VITE_DEEPSEEK_API_KEY
+    this.baseURL = '/api/chat'
   }
 
   /**
@@ -15,16 +14,12 @@ class DeepSeekAPI {
    * @returns {Promise<string>} AI回复
    */
   async sendMessage(message, context = []) {
-    if (!this.apiKey) {
-      throw new Error('请在.env文件中配置VITE_DEEPSEEK_API_KEY')
-    }
 
     try {
       const response = await fetch(this.baseURL, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiKey}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           model: 'deepseek-chat', // 使用DeepSeek Chat模型
@@ -62,17 +57,13 @@ class DeepSeekAPI {
    * @returns {Promise<void>}
    */
   async sendStreamMessage(message, context = [], onData) {
-    if (!this.apiKey) {
-      throw new Error('请在.env文件中配置VITE_DEEPSEEK_API_KEY')
-    }
 
     try {
       console.log('发送流式请求到DeepSeek API...')
       const response = await fetch(this.baseURL, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiKey}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           model: 'deepseek-chat',

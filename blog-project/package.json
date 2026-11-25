@@ -1,28 +1,35 @@
 {
   "name": "blog-project",
   "version": "1.0.0",
-  "description": "Personal blog built with Vue3 + Ant Design Vue",
+  "description": "Personal blog built with Nuxt and Ant Design Vue",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "nuxt dev --host 127.0.0.1 --port 5173",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "start": "node .output/server/index.mjs",
+    "postinstall": "nuxt prepare",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "nuxt typecheck"
   },
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.0",
+    "@pinia/nuxt": "^1.0.3",
     "ant-design-vue": "^4.0.0",
     "dayjs": "^1.11.0",
-    "markdown-it": "^13.0.0",
-    "pinia": "^2.1.0",
+    "markdown-it": "^14.3.3",
+    "nuxt": "^4.7.0",
+    "pinia": "^4.1.0",
     "prismjs": "^1.29.0",
-    "vue": "^3.3.0",
-    "vue-router": "^4.2.0"
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^4.2.0",
     "less": "^4.1.0",
-    "terser": "^5.44.1",
-    "vite": "^4.4.0",
-    "vite-plugin-prismjs": "^0.0.11"
+    "typescript": "~5.9.3",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   }
 }
