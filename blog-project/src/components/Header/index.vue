@@ -1,333 +1,76 @@
 <template>
   <div class="header-container">
-    <div class="container">
-      <div class="header-content">
-        <div class="logo" @click="$router.push('/')">
-          <h2>个人博客</h2>
-        </div>
-        
-        <div class="nav-section">
-          <a-menu 
-            mode="horizontal" 
-            :selected-keys="[currentRoute]"
-            class="nav-menu"
-          >
-            <a-menu-item key="/" @click="$router.push('/')">
-              <HomeOutlined />
-              首页
-            </a-menu-item>
-            <a-menu-item key="/articles" @click="$router.push('/articles')">
-              <BookOutlined />
-              文章
-            </a-menu-item>
-            <a-menu-item key="/editor" @click="$router.push('/editor')">
-              <EditOutlined />
-              写文章
-            </a-menu-item>
-            <a-menu-item key="/about" @click="$router.push('/about')">
-              <UserOutlined />
-              关于
-            </a-menu-item>
-          </a-menu>
-        </div>
-        
-        <div class="actions-section">
-          <div class="action-group">
-            <a-input-search
-              v-model:value="searchValue"
-              placeholder="搜索文章..."
-              class="search-input"
-              @search="onSearch"
-            />
-          </div>
-        </div>
-      </div>
+    <div class="container header-content">
+      <router-link class="logo" to="/" aria-label="个人博客首页">
+        <span class="logo-mark"><ReadOutlined aria-hidden="true" /></span>
+        <span class="logo-copy">个人博客<span class="logo-caption">Notes & thoughts</span></span>
+      </router-link>
+      <nav class="nav-menu" aria-label="主导航">
+        <router-link to="/" :aria-current="route.path === '/' ? 'page' : undefined">首页</router-link>
+        <router-link to="/articles" :class="{ 'router-link-active': route.path.startsWith('/article/') }" :aria-current="route.path.startsWith('/article') ? 'page' : undefined">文章</router-link>
+        <router-link to="/editor" :aria-current="route.path === '/editor' ? 'page' : undefined">写文章</router-link>
+        <router-link to="/about" :aria-current="route.path === '/about' ? 'page' : undefined">关于</router-link>
+      </nav>
+      <form class="search-form" role="search" @submit.prevent="onSearch">
+        <input id="header-search" v-model="searchValue" type="search" aria-label="搜索文章" placeholder="搜索文章" />
+        <button type="submit" aria-label="提交搜索"><SearchOutlined aria-hidden="true" /></button>
+      </form>
     </div>
   </div>
 </template>
 
-<script>
-import { ref, computed } from 'vue'
+<script setup>
+import { ref } from 'vue'
+import { ReadOutlined, SearchOutlined } from '@ant-design/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useArticleStore } from '@/stores/article'
-import { 
-  HomeOutlined, 
-  BookOutlined, 
-  EditOutlined,
-  UserOutlined
-} from '@ant-design/icons-vue'
 
-export default {
-  name: 'Header',
-  components: {
-    HomeOutlined,
-    BookOutlined,
-    EditOutlined,
-    UserOutlined
-  },
-  setup() {
-    const route = useRoute()
-    const router = useRouter()
-    const articleStore = useArticleStore()
-    
-    const searchValue = ref('')
-    
-    const currentRoute = computed(() => {
-      if (route.path.startsWith('/article/')) {
-        return '/articles'
-      }
-      return route.path
-    })
-    
-    const onSearch = (value) => {
-      articleStore.setSearchKeyword(value)
-      if (route.path !== '/articles') {
-        router.push('/articles')
-      }
-    }
-    
-    return {
-      currentRoute,
-      searchValue,
-      onSearch
-    }
-  }
+const route = useRoute()
+const router = useRouter()
+const articleStore = useArticleStore()
+const searchValue = ref('')
+const onSearch = () => {
+  articleStore.setSearchKeyword(searchValue.value)
+  if (route.path !== '/articles') router.push('/articles')
 }
 </script>
 
 <style lang="less" scoped>
-.header-container {
-  height: 72px;
-  width: 100%;
-  position: relative;
-  backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.95);
-  border-bottom: 1px solid rgba(229, 231, 235, 0.5);
-  transition: all 0.3s ease;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, rgba(22, 119, 255, 0.05), rgba(64, 150, 255, 0.05));
-    pointer-events: none;
-  }
+.header-container { background: #f6f8fc; border-bottom: 1px solid #dce2ef; }
+.header-content { max-width: 1280px; min-height: 96px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 32px; padding-top: 16px; padding-bottom: 16px; }
+.logo { display: inline-flex; align-items: center; justify-self: start; gap: 12px; color: #1d273b; white-space: nowrap; border-radius: 8px; }
+.logo-mark { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: #e5ebf7; color: #52658d; font-size: 22px; }
+.logo-copy { font-size: 21px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; }
+.logo-caption { display: block; color: #59677f; font-size: 11px; font-weight: 400; letter-spacing: .04em; margin-top: 2px; }
+.nav-menu { display: flex; gap: 4px; align-items: center; font-size: 14px; }
+.nav-menu a { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; color: #59677f; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; }
+.nav-menu a[aria-current='page'] { color: #40577f; background: #e5ebf7; font-weight: 600; }
+.search-form { display: flex; justify-self: end; width: min(100%, 220px); min-width: 0; border: 1px solid #d1d9e7; border-radius: 10px; background: #fff; transition: border-color 150ms ease; }
+.search-form:focus-within { border-color: #6176a6; }
+.search-form input { min-width: 0; width: 100%; border: 0; border-radius: 10px 0 0 10px; background: transparent; padding: 10px 0 10px 14px; color: #1d273b; caret-color: #52658d; font: inherit; font-size: 14px; }
+.search-form input::placeholder { color: #59677f; }
+.search-form button { display: grid; place-items: center; flex-shrink: 0; width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: #52658d; cursor: pointer; font-size: 18px; transition: background-color 150ms ease; }
+.logo:focus-visible, .nav-menu a:focus-visible, .search-form input:focus-visible, .search-form button:focus-visible { outline: 2px solid #6176a6; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .logo:hover { color: #40577f; }
+  .nav-menu a:hover, .search-form button:hover { color: #40577f; background: #edf1f8; }
 }
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
-  height: 100%;
+@media (max-width: 960px) {
+  .header-content { gap: 20px; }
+  .nav-menu a { padding: 0 12px; }
 }
-
-.header-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-  position: relative;
-  z-index: 2;
+@media (max-width: 760px) {
+  .header-content { grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 20px 16px 12px; }
+  .logo { gap: 10px; }
+  .logo-mark { width: 36px; height: 36px; font-size: 20px; }
+  .logo-copy { font-size: 20px; }
+  .logo-caption { font-size: 10px; }
+  .search-form { grid-column: 2; grid-row: 1; max-width: 220px; }
+  .search-form input { padding-left: 10px; font-size: 16px; }
+  .nav-menu { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nav-menu a { padding: 0 8px; }
 }
-
-.logo {
-  cursor: pointer;
-  transition: all 0.3s ease;
-  
-  &:hover {
-    transform: scale(1.05);
-  }
-  
-  h2 {
-    margin: 0;
-    background: linear-gradient(135deg, #1677ff, #4096ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    font-weight: 700;
-    font-size: 24px;
-    letter-spacing: -0.5px;
-    line-height: 1.2;
-  }
-}
-
-.nav-section {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-}
-
-.nav-menu {
-  border-bottom: none !important;
-  background: transparent !important;
-  line-height: 70px !important;
-  
-  :deep(.ant-menu-item) {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-radius: 8px;
-    margin: 0 4px;
-    transition: all 0.3s ease;
-    font-weight: 500;
-    border-bottom: none !important;
-    
-    &:hover {
-      background: linear-gradient(135deg, rgba(22, 119, 255, 0.1), rgba(64, 150, 255, 0.1)) !important;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(22, 119, 255, 0.15);
-    }
-    
-    &.ant-menu-item-selected {
-      background: linear-gradient(135deg, rgba(22, 119, 255, 0.15), rgba(64, 150, 255, 0.15)) !important;
-      color: #1677ff !important;
-      
-      &::after {
-        display: none !important;
-      }
-    }
-    
-    .anticon {
-      font-size: 16px;
-    }
-  }
-}
-
-.actions-section {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  
-  .action-group {
-    display: flex;
-    align-items: center;
-    height: 40px;
-  }
-}
-
-
-.search-input {
-  width: 200px;
-  height: 40px;
-  
-  :deep(.ant-input-group) {
-    display: flex;
-    align-items: center;
-    height: 40px;
-  }
-  
-  :deep(.ant-input-search-button) {
-    background: linear-gradient(135deg, #1677ff, #4096ff) !important;
-    border: none !important;
-    border-radius: 0 8px 8px 0 !important;
-    height: 40px !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
-    &:hover {
-      background: linear-gradient(135deg, #0958d9, #1677ff) !important;
-    }
-  }
-  
-  :deep(.ant-input) {
-    border-radius: 8px 0 0 8px !important;
-    border: 1px solid rgba(22, 119, 255, 0.2) !important;
-    background: rgba(255, 255, 255, 0.9) !important;
-    backdrop-filter: blur(8px);
-    height: 40px !important;
-    line-height: 40px;
-    
-    &:focus {
-      border-color: #1677ff !important;
-      box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1) !important;
-    }
-    
-    &::placeholder {
-      color: rgba(107, 114, 128, 0.8);
-    }
-  }
-}
-
-
-@media (max-width: 768px) {
-  .header-container {
-    height: 64px;
-  }
-  
-  .container {
-    padding: 0 16px;
-  }
-  
-  .logo h2 {
-    font-size: 20px;
-  }
-  
-  .nav-menu {
-    line-height: 62px !important;
-    
-    :deep(.ant-menu-item) {
-      padding: 0 8px;
-      margin: 0 2px;
-      
-      span {
-        display: none;
-      }
-      
-      .anticon {
-        font-size: 18px;
-      }
-    }
-  }
-  
-  .action-group {
-    height: 36px;
-  }
-  
-  .search-input {
-    width: 150px;
-    height: 36px;
-    
-    :deep(.ant-input-group) {
-      height: 36px;
-    }
-    
-    :deep(.ant-input-search-button) {
-      height: 36px !important;
-    }
-    
-    :deep(.ant-input) {
-      height: 36px !important;
-      line-height: 36px;
-    }
-  }
-  
-}
-
-@media (max-width: 576px) {
-  .container {
-    padding: 0 12px;
-  }
-  
-  .search-input {
-    width: 120px;
-    height: 36px;
-    
-    :deep(.ant-input-group) {
-      height: 36px;
-    }
-    
-    :deep(.ant-input-search-button) {
-      height: 36px !important;
-    }
-    
-    :deep(.ant-input) {
-      height: 36px !important;
-      line-height: 36px;
-    }
-  }
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu a, .search-form, .search-form button { transition: none; }
 }
 </style>

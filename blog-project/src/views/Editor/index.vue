@@ -1,10 +1,11 @@
 <template>
-  <div class="editor-container">
+  <div class="editor-container inner-page container">
     <div class="editor-header">
       <div class="container">
         <div class="header-content">
-          <h2>写文章</h2>
+          <div class="editor-heading"><h1>把今天，<span>写下来。</span></h1><p>先记下想法，再慢慢整理成一篇文章。</p></div>
           <div class="header-actions">
+            <span class="draft-location">草稿保存在当前浏览器</span>
             <a-button @click="saveDraft">保存草稿</a-button>
             <a-button type="primary" @click="publishArticle">发布文章</a-button>
           </div>
@@ -17,6 +18,7 @@
         <!-- 文章标题 -->
         <div class="title-input">
           <a-input
+            aria-label="文章标题"
             v-model:value="articleForm.title"
             placeholder="请输入文章标题..."
             size="large"
@@ -29,6 +31,7 @@
           <a-row :gutter="16">
             <a-col :span="12">
               <a-select
+                aria-label="文章分类"
                 v-model:value="articleForm.category"
                 placeholder="选择分类"
                 style="width: 100%"
@@ -37,6 +40,7 @@
             </a-col>
             <a-col :span="12">
               <a-select
+                aria-label="文章标签"
                 v-model:value="articleForm.tags"
                 mode="tags"
                 placeholder="添加标签"
@@ -50,11 +54,11 @@
         <!-- Markdown 编辑器 -->
         <div class="markdown-editor">
           <div class="editor-toolbar">
-            <a-space>
-              <a-button size="small" @click="insertMarkdown('**', '**')">
+            <a-space wrap>
+              <a-button size="small" aria-label="插入粗体" title="粗体" @click="insertMarkdown('**', '**')">
                 <BoldOutlined />
               </a-button>
-              <a-button size="small" @click="insertMarkdown('*', '*')">
+              <a-button size="small" aria-label="插入斜体" title="斜体" @click="insertMarkdown('*', '*')">
                 <ItalicOutlined />
               </a-button>
               <a-button size="small" @click="insertMarkdown('\n# ', '')">
@@ -66,17 +70,17 @@
               <a-button size="small" @click="insertMarkdown('\n### ', '')">
                 H3
               </a-button>
-              <a-button size="small" @click="insertMarkdown('\n- ', '')">
+              <a-button size="small" aria-label="插入无序列表" title="无序列表" @click="insertMarkdown('\n- ', '')">
                 <UnorderedListOutlined />
               </a-button>
-              <a-button size="small" @click="insertMarkdown('\n1. ', '')">
+              <a-button size="small" aria-label="插入有序列表" title="有序列表" @click="insertMarkdown('\n1. ', '')">
                 <OrderedListOutlined />
               </a-button>
-              <a-button size="small" @click="insertMarkdown('\n> ', '')">
+              <a-button size="small" aria-label="插入引用" title="引用" @click="insertMarkdown('\n> ', '')">
                 <FontSizeOutlined />
               </a-button>
               <a-dropdown :trigger="['click']">
-                <a-button size="small">
+                <a-button size="small" aria-label="选择代码块语言" title="代码块">
                   <CodeOutlined />
                   <DownOutlined />
                 </a-button>
@@ -103,13 +107,13 @@
                   </a-menu>
                 </template>
               </a-dropdown>
-              <a-button size="small" @click="insertMarkdown('[链接文字](', ')')">
+              <a-button size="small" aria-label="插入链接" title="链接" @click="insertMarkdown('[链接文字](', ')')">
                 <LinkOutlined />
               </a-button>
-              <a-button size="small" @click="insertImage">
+              <a-button size="small" aria-label="插入图片" title="图片" @click="insertImage">
                 <PictureOutlined />
               </a-button>
-              <a-button size="small" @click="insertTable">
+              <a-button size="small" aria-label="插入表格" title="表格" @click="insertTable">
                 <TableOutlined />
               </a-button>
               <a-divider type="vertical" />
@@ -123,20 +127,21 @@
           </div>
           
           <a-textarea
+            aria-label="Markdown 正文"
             ref="textareaRef"
             v-model:value="articleForm.content"
             placeholder="请输入文章内容，支持 Markdown 语法..."
             class="content-textarea"
-            :auto-size="{ minRows: 20 }"
             @input="onContentChange"
           />
+          <div class="editor-footnote"><span>支持 Markdown</span><span>{{ articleForm.content.length }} 字符</span></div>
         </div>
       </div>
 
       <div class="editor-right">
         <div class="preview-header">
-          <h3>预览</h3>
-          <a-switch v-model:checked="showPreview" />
+          <h2>纸上预览</h2>
+          <a-switch v-model:checked="showPreview" aria-label="显示文章预览" />
         </div>
         
         <div v-show="showPreview" class="preview-content">
@@ -166,6 +171,7 @@
             v-html="renderedContent"
           ></div>
         </div>
+        <div v-if="!showPreview" class="preview-paused"><h3>留一点空间，专心写作。</h3><p>打开右上角的开关，即可继续预览。</p></div>
       </div>
     </div>
   </div>
@@ -354,7 +360,6 @@ export default {
     
     // 插入代码块
     const insertCodeBlock = ({ key }) => {
-      console.log('插入代码块，语言:', key) // 调试用
       const language = key === 'text' ? '' : key
       const codeTemplate = getCodeTemplate(language)
       const codeBlock = `\`\`\`${language}\n${codeTemplate}\n\`\`\``
@@ -596,10 +601,6 @@ npm run build`
         }
       }
       
-      // 确保 textarea 引用正确
-      nextTick(() => {
-        console.log('textareaRef:', textareaRef.value)
-      })
     })
     
     return {
@@ -623,248 +624,63 @@ npm run build`
 </script>
 
 <style lang="less" scoped>
-.editor-container {
-  min-height: 100vh;
-  background: #f8f9fa;
+.editor-container { max-width: 1280px; }
+.editor-header { margin-bottom: 36px; }
+.editor-header > .container { padding: 0; max-width: none; }
+.header-content { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.editor-heading h1 { color: var(--text-color); font-size: clamp(32px, 3.5vw, 48px); font-weight: 700; line-height: 1.4; letter-spacing: -.035em; }
+.editor-heading h1 span { color: #7a8db9; }
+.editor-heading p { margin-top: 14px; font-size: 14px; color: #64738d; line-height: 1.9; }
+.header-actions { display: flex; gap: 10px; }
+.draft-location { align-self: center; color: #68758d; font-size: 11px; }
+.header-actions :deep(.ant-btn) { height: 42px; border-radius: 8px; padding-inline: 18px; border-color: #cad5e8; color: #52678f; background: #ffffffb8; box-shadow: none; }
+.header-actions :deep(.ant-btn-primary) { background: #6176a6; border-color: #6176a6; color: #fff; }
+.editor-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; height: clamp(720px, calc(100dvh - 280px), 960px); gap: 28px; }
+.editor-left, .editor-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; border-radius: 16px; box-shadow: var(--paper-shadow); padding: 30px; }
+.editor-left > .title-input, .editor-left > .meta-inputs, .editor-toolbar, .editor-footnote, .preview-header { flex-shrink: 0; }
+.markdown-editor { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.editor-right { background: #ffffffb8; }
+.title-input { margin-bottom: 22px; }
+.title-field { width: 100%; border: 0; border-radius: 0; padding: 4px 0 14px; color: var(--text-color); font-size: 26px; font-weight: 600; line-height: 1.5; box-shadow: none; }
+.title-field:focus { box-shadow: none; }
+.meta-inputs { padding-bottom: 24px; border-bottom: 1px solid #e4e8f1; margin-bottom: 20px; }
+.meta-inputs :deep(.ant-select-selector) { background: #f7f9fe; border-color: #e0e6f1; border-radius: 8px; color: #52678f; min-height: 36px; }
+.editor-toolbar { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #edf0f6; }
+.editor-toolbar :deep(.ant-space) { gap: 6px !important; }
+.editor-toolbar :deep(.ant-btn) { min-width: 32px; min-height: 32px; height: auto; padding: 4px 7px; border: 0; border-radius: 6px; background: #f2f5fb; color: #53688e; box-shadow: none; }
+.editor-toolbar :deep(.ant-btn-primary) { background: #e9eef9; color: #4c638d; }
+.content-textarea { flex: 1; width: 100%; min-height: 0; overflow-y: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; color: #38465f; font: 14px/1.9 'SFMono-Regular', Consolas, monospace; resize: none; }
+.content-textarea:focus { box-shadow: none; }
+.editor-footnote { display: flex; justify-content: space-between; gap: 12px; padding-top: 20px; margin-top: 20px; border-top: 1px solid #edf0f6; color: #68758d; font-size: 11px; }
+.preview-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid #dde4f0; }
+.preview-header h2 { font-size: 14px; font-weight: 500; color: #566c94; }
+.preview-header :deep(.ant-switch-checked) { background: #6176a6; }
+.preview-content { flex: 1; min-height: 0; overflow: auto; padding-top: 28px; padding-right: 8px; overflow-wrap: anywhere; }
+.content-textarea, .preview-content { scrollbar-width: thin; scrollbar-color: #bdc9df transparent; scrollbar-gutter: stable; }
+.content-textarea:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 4px; }
+.preview-title { font-size: 27px; font-weight: 600; line-height: 1.5; color: var(--text-color); margin-bottom: 20px; }
+.preview-meta { font-size: 11px; color: #68758d; padding-bottom: 24px; border-bottom: 1px solid #e4e8f1; margin-bottom: 24px; }
+.preview-meta :deep(.ant-space) { flex-wrap: wrap; }
+.preview-markdown { line-height: 1.9; }
+.preview-markdown :deep(.empty-content), .preview-paused { padding: 72px 0; color: #68758d; text-align: center; }
+.preview-paused h3 { font-size: 18px; font-weight: 500; margin-bottom: 12px; }
+.preview-paused p { font-size: 13px; }
+@media (hover: hover) and (pointer: fine) {
+  .editor-toolbar :deep(.ant-btn:hover) { background: #e4ebf9; color: #3f547e; }
+  .header-actions :deep(.ant-btn-primary:hover) { background: #50658e; }
 }
-
-.editor-header {
-  background: #fff;
-  border-bottom: 1px solid #e5e7eb;
-  padding: 16px 0;
-  position: sticky;
-  top: 72px;
-  z-index: 100;
-  
-  .container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 24px;
-  }
-  
-  .header-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    
-    h2 {
-      margin: 0;
-      color: #333;
-      font-size: 20px;
-      font-weight: 600;
-    }
-    
-    .header-actions {
-      display: flex;
-      gap: 12px;
-    }
-  }
+@media (max-width: 1000px) {
+  .editor-content { grid-template-columns: 1fr; height: auto; }
+  .editor-left, .editor-right { height: 720px; }
 }
-
-.editor-content {
-  display: flex;
-  max-width: 1400px;
-  margin: 0 auto;
-  min-height: calc(100vh - 72px - 65px);
-}
-
-.editor-left {
-  flex: 1;
-  padding: 24px;
-  background: #fff;
-  border-right: 1px solid #e5e7eb;
-  
-  .title-input {
-    margin-bottom: 16px;
-    
-    .title-field {
-      font-size: 24px;
-      font-weight: 600;
-      border: none;
-      box-shadow: none;
-      
-      :deep(.ant-input) {
-        font-size: 24px;
-        font-weight: 600;
-        border: none;
-        box-shadow: none;
-        padding: 12px 0;
-        
-        &:focus {
-          border: none;
-          box-shadow: none;
-        }
-      }
-    }
-  }
-  
-  .meta-inputs {
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #f0f0f0;
-  }
-  
-  .markdown-editor {
-    .editor-toolbar {
-      margin-bottom: 16px;
-      padding: 12px 16px;
-      background: #fafafa;
-      border: 1px solid #e8e8e8;
-      border-radius: 6px;
-      
-      .ant-btn {
-        border: none;
-        box-shadow: none;
-        
-        &:hover {
-          background: #e6f7ff;
-          color: #1677ff;
-        }
-      }
-      
-      .ant-dropdown-trigger {
-        .ant-btn {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-        }
-      }
-      
-      .ant-divider-vertical {
-        background: #d9d9d9;
-        margin: 0 8px;
-      }
-    }
-    
-    .content-textarea {
-      border: none;
-      box-shadow: none;
-      font-size: 14px;
-      line-height: 1.6;
-      
-      :deep(.ant-input) {
-        border: none;
-        box-shadow: none;
-        font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-        
-        &:focus {
-          border: none;
-          box-shadow: none;
-        }
-      }
-    }
-  }
-}
-
-.editor-right {
-  flex: 1;
-  padding: 24px;
-  background: #fff;
-  
-  .preview-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 24px;
-    
-    h3 {
-      margin: 0;
-      color: #333;
-      font-size: 18px;
-      font-weight: 600;
-    }
-  }
-  
-  .preview-content {
-    .preview-title {
-      font-size: 24px;
-      font-weight: 700;
-      color: #333;
-      margin-bottom: 16px;
-      line-height: 1.2;
-    }
-    
-    .preview-meta {
-      margin-bottom: 24px;
-      color: #666;
-      font-size: 14px;
-      
-      .anticon {
-        margin-right: 4px;
-      }
-    }
-    
-    .preview-markdown {
-      line-height: 1.8;
-      color: #333;
-      
-      .empty-content {
-        color: #999;
-        font-style: italic;
-        text-align: center;
-        padding: 40px 0;
-      }
-      
-      .error-content {
-        color: #ff4d4f;
-        text-align: center;
-        padding: 40px 0;
-      }
-    }
-  }
-}
-
-@media (max-width: 1200px) {
-  .editor-content {
-    flex-direction: column;
-  }
-  
-  .editor-left {
-    border-right: none;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  
-  .editor-right {
-    .preview-header {
-      h3 {
-        font-size: 16px;
-      }
-    }
-  }
-}
-
-@media (max-width: 768px) {
-  .editor-header {
-    .header-content {
-      h2 {
-        font-size: 18px;
-      }
-      
-      .header-actions {
-        gap: 8px;
-        
-        .ant-btn {
-          padding: 4px 8px;
-          font-size: 12px;
-        }
-      }
-    }
-  }
-  
-  .editor-left,
-  .editor-right {
-    padding: 16px;
-  }
-  
-  .title-input {
-    .title-field {
-      font-size: 20px;
-      
-      :deep(.ant-input) {
-        font-size: 20px;
-      }
-    }
-  }
+@media (max-width: 700px) {
+  .header-content { align-items: flex-start; flex-direction: column; gap: 24px; }
+  .editor-header { margin-bottom: 24px; }
+  .header-actions { flex-wrap: wrap; }
+  .draft-location { flex-basis: 100%; }
+  .editor-left, .editor-right { padding: 22px; }
+  .title-field { font-size: 23px; }
+  .preview-title { font-size: 24px; }
 }
 </style>
 

@@ -1,25 +1,20 @@
 <template>
   <div class="ai-floating-container">
     <!-- 悬浮按钮 -->
-    <div 
+    <button
+      type="button"
       class="ai-floating-button"
       :class="{ expanded: isExpanded }"
+      :aria-expanded="isExpanded"
+      aria-label="AI 助手"
       @click="togglePanel"
     >
-      <!-- 脉冲动效背景 -->
-      <div class="pulse-bg"></div>
-      
       <!-- 按钮内容 -->
-      <div class="button-content">
+      <span class="button-content">
         <RobotOutlined class="ai-icon" />
-        <span class="ai-text">AI</span>
-      </div>
-      
-      <!-- 提示文字 -->
-      <div class="tooltip" v-if="!isExpanded">
-        智能助手
-      </div>
-    </div>
+        <span class="ai-text">AI 助手</span>
+      </span>
+    </button>
 
     <!-- 全屏背景遮罩 -->
     <div v-if="isExpanded && isFullscreen" class="fullscreen-backdrop" @click="toggleFullscreen"></div>
@@ -759,58 +754,24 @@ export default {
 /* 悬浮按钮样式 */
 .ai-floating-button {
   position: relative;
-  width: 60px;
-  height: 60px;
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(99, 102, 241, 0.2);
-  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+  padding: 0 16px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  font: inherit;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.2s ease;
   overflow: hidden;
   
   &:hover {
-    transform: scale(1.05) translateY(-2px);
-    box-shadow: 0 12px 40px rgba(99, 102, 241, 0.4);
-    border-color: rgba(99, 102, 241, 0.4);
-  }
-  
-  &:active {
-    transform: scale(0.95);
+    border-color: var(--primary-color);
   }
   
   &.expanded {
-    background: rgba(99, 102, 241, 0.1);
-    border-color: rgba(99, 102, 241, 0.4);
-  }
-}
-
-/* 脉冲动效 */
-.pulse-bg {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 20px;
-  height: 20px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.6), transparent 70%);
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(2.5);
-    opacity: 0.5;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(4);
-    opacity: 0;
+    background: var(--primary-light);
+    border-color: var(--primary-color);
   }
 }
 
@@ -819,55 +780,20 @@ export default {
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #6366f1;
+  color: var(--primary-color);
   
   .ai-icon {
-    font-size: 24px;
-    margin-bottom: 2px;
+    font-size: 17px;
   }
   
   .ai-text {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-size: 12px;
+    font-weight: 500;
   }
-}
-
-/* 提示框 */
-.tooltip {
-  position: absolute;
-  right: 75px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  white-space: nowrap;
-  backdrop-filter: blur(10px);
-  opacity: 0;
-  transition: all 0.3s ease;
-  pointer-events: none;
-  
-  &::after {
-    content: '';
-    position: absolute;
-    left: 100%;
-    top: 50%;
-    transform: translateY(-50%);
-    border: 5px solid transparent;
-    border-left-color: rgba(0, 0, 0, 0.8);
-  }
-}
-
-.ai-floating-button:hover .tooltip {
-  opacity: 1;
-  transform: translateY(-50%) translateX(-8px);
 }
 
 /* 全屏背景遮罩 */
@@ -1384,7 +1310,7 @@ export default {
 }
 
 /* Markdown内容样式 */
-.markdown-content {
+.ai-floating-container .markdown-content {
   line-height: 1.8;
   color: #333;
   
@@ -1580,7 +1506,7 @@ export default {
 }
 
 /* 暗色主题下的Markdown样式 */
-:global(.dark-theme) .markdown-content {
+:global(.dark-theme) .ai-floating-container .markdown-content {
   color: #e5e7eb;
   
   h1, h2, h3, h4, h5, h6 {

@@ -1,346 +1,71 @@
 <template>
-  <div class="about">
-    <div class="container">
-      <!-- 个人信息卡片 -->
-      <a-row :gutter="32">
-        <a-col :xs="24" :lg="8">
-          <a-card class="profile-card">
-            <!-- 头像区域 -->
-            <div class="avatar-section">
-              <a-avatar :size="120" class="profile-avatar">
-                <UserOutlined />
-              </a-avatar>
-              <h2 class="profile-name">开发者姓名</h2>
-              <p class="profile-title">前端开发工程师</p>
-            </div>
+  <div class="about inner-page container">
+    <article class="about-letter" aria-labelledby="about-title">
+      <header class="letter-heading">
+        <h1 id="about-title">关于这里</h1>
+        <p>写代码时遇到的问题，和终于想明白的那些事。</p>
+      </header>
 
-            <!-- 联系方式 -->
-            <a-divider />
-            <div class="contact-info">
-              <div class="contact-item">
-                <MailOutlined />
-                <span>developer@example.com</span>
-              </div>
-              <div class="contact-item">
-                <GithubOutlined />
-                <a href="https://github.com" target="_blank">GitHub</a>
-              </div>
-              <div class="contact-item">
-                <GlobalOutlined />
-                <span>https://example.com</span>
-              </div>
-              <div class="contact-item">
-                <EnvironmentOutlined />
-                <span>中国 · 上海</span>
-              </div>
-            </div>
+      <div class="letter-body">
+        <p>这里是一份前端开发笔记。内容从 Vue、JavaScript、CSS 的用法，到工程化实践：把概念拆开，用代码试一遍，再留下过程和结论。</p>
+        <p>把学过的东西，留在能找到的地方。下一次遇到同样的问题，不必再从头开始。</p>
 
-            <!-- 技能标签 -->
-            <a-divider />
-            <div class="skills-section">
-              <h4>技能标签</h4>
-              <div class="skills-tags">
-                <a-tag v-for="skill in skills" :key="skill" color="blue">
-                  {{ skill }}
-                </a-tag>
-              </div>
-            </div>
-          </a-card>
-        </a-col>
+        <h2>怎么翻阅</h2>
+        <p>可以在<router-link to="/articles">文章归档</router-link>里按分类和标签查找，也可以直接搜索正文。首页放着最近更新的笔记，点击纸面就能翻到下一篇。</p>
 
-        <!-- 主要内容区域 -->
-        <a-col :xs="24" :lg="16">
-          <div class="content-area">
-            <!-- 关于我 -->
-            <a-card title="关于我" class="about-card">
-              <div class="about-content">
-                <p>
-                  大家好，我是一名热爱技术的前端开发工程师。从事前端开发工作 {{ workYears }} 年，
-                  专注于现代前端技术栈的学习和实践。
-                </p>
-                <p>
-                  我热衷于探索新技术，喜欢分享学习心得和项目经验。这个博客是我记录技术成长、
-                  分享知识和思考的地方。希望我的文章能够对大家有所帮助。
-                </p>
-                <p>
-                  除了技术之外，我还喜欢阅读、摄影和旅行。我相信技术改变世界，
-                  也相信生活不止眼前的代码，还有诗和远方。
-                </p>
-              </div>
-            </a-card>
+        <section class="letter-topics" aria-labelledby="topics-title">
+          <h2 id="topics-title">从这些笔记开始</h2>
+          <nav aria-label="按主题阅读">
+            <router-link v-for="article in topicArticles" :key="article.id" :to="`/article/${article.id}`">
+              <span>{{ article.title }}</span><ArrowRightOutlined aria-hidden="true" />
+            </router-link>
+          </nav>
+        </section>
+      </div>
 
-            <!-- 技术栈 -->
-            <a-card title="技术栈" class="tech-stack-card">
-              <a-row :gutter="[16, 16]">
-                <a-col
-                  v-for="category in techStack"
-                  :key="category.name"
-                  :xs="24"
-                  :sm="12"
-                >
-                  <div class="tech-category">
-                    <h4 class="category-title">
-                      <component :is="category.icon" />
-                      {{ category.name }}
-                    </h4>
-                    <div class="tech-items">
-                      <a-tag
-                        v-for="tech in category.items"
-                        :key="tech"
-                        :color="getTechColor(category.name)"
-                      >
-                        {{ tech }}
-                      </a-tag>
-                    </div>
-                  </div>
-                </a-col>
-              </a-row>
-            </a-card>
-
-            <!-- 联系我 -->
-            <a-card title="联系我" class="contact-card">
-              <p class="contact-intro">
-                如果你对我的文章感兴趣，或者想要交流技术话题，欢迎通过以下方式联系我：
-              </p>
-
-              <a-row :gutter="[16, 16]">
-                <a-col :xs="24" :sm="12">
-                  <a-button block size="large" type="primary">
-                    <MailOutlined />
-                    发送邮件
-                  </a-button>
-                </a-col>
-                <a-col :xs="24" :sm="12">
-                  <a-button block size="large">
-                    <GithubOutlined />
-                    访问 GitHub
-                  </a-button>
-                </a-col>
-              </a-row>
-            </a-card>
-          </div>
-        </a-col>
-      </a-row>
-    </div>
+      <footer class="letter-footer">
+        <span>还有没写完的想法。</span>
+        <router-link to="/editor">接着写 <EditOutlined aria-hidden="true" /></router-link>
+      </footer>
+    </article>
   </div>
 </template>
 
-<script>
-import { ref } from 'vue'
-import {
-  UserOutlined,
-  MailOutlined,
-  GithubOutlined,
-  GlobalOutlined,
-  EnvironmentOutlined,
-  DesktopOutlined,
-  CodeOutlined,
-  DatabaseOutlined,
-  ToolOutlined,
-  CloudOutlined
-} from '@ant-design/icons-vue'
+<script setup>
+import { ArrowRightOutlined, EditOutlined } from '@ant-design/icons-vue'
+import { computed, onMounted } from 'vue'
+import { useArticleStore } from '@/stores/article'
 
-export default {
-  name: 'About',
-  components: {
-    UserOutlined,
-    MailOutlined,
-    GithubOutlined,
-    GlobalOutlined,
-    EnvironmentOutlined,
-    DesktopOutlined,
-    CodeOutlined,
-    DatabaseOutlined,
-    ToolOutlined,
-    CloudOutlined
-  },
-  setup() {
-    // 工作年限
-    const workYears = ref(5)
-
-    // 技能标签列表
-    const skills = ref([
-      'Vue.js', 'React', 'JavaScript', 'TypeScript', 'Node.js',
-      'HTML5', 'CSS3', 'Less/Sass', 'Webpack', 'Vite'
-    ])
-
-    // 技术栈分类
-    const techStack = ref([
-      {
-        name: '前端框架',
-        icon: DesktopOutlined,
-        items: ['Vue.js', 'React', 'Angular', 'Next.js', 'Nuxt.js']
-      },
-      {
-        name: '编程语言',
-        icon: CodeOutlined,
-        items: ['JavaScript', 'TypeScript', 'Python', 'Java', 'Go']
-      },
-      {
-        name: '构建工具',
-        icon: ToolOutlined,
-        items: ['Vite', 'Webpack', 'Rollup', 'ESBuild', 'Parcel']
-      },
-      {
-        name: '后端技术',
-        icon: DatabaseOutlined,
-        items: ['Node.js', 'Express', 'Koa', 'MySQL', 'MongoDB']
-      }
-    ])
-
-    // 获取技术分类对应的颜色
-    const getTechColor = (categoryName) => {
-      const colorMap = {
-        '前端框架': 'blue',
-        '编程语言': 'green',
-        '构建工具': 'orange',
-        '后端技术': 'purple'
-      }
-      return colorMap[categoryName] || 'default'
-    }
-
-    return {
-      workYears,
-      skills,
-      techStack,
-      getTechColor
-    }
+const articleStore = useArticleStore()
+const topicArticles = computed(() => articleStore.articles.slice(0, 3))
+onMounted(async () => {
+  if (!articleStore.articles.length) {
+    const { mockArticles } = await import('@/mock/articles')
+    articleStore.setArticles(mockArticles)
   }
-}
+})
 </script>
 
 <style lang="less" scoped>
-/* 个人信息卡片样式 */
-.profile-card {
-  position: sticky;
-  top: 80px;
-
-  .avatar-section {
-    text-align: center;
-
-    .profile-avatar {
-      background: linear-gradient(45deg, var(--primary-color), #40a9ff);
-      font-size: 48px;
-      margin-bottom: 16px;
-    }
-
-    .profile-name {
-      margin: 0 0 8px 0;
-      font-size: 24px;
-      font-weight: 600;
-      color: var(--text-color);
-    }
-
-    .profile-title {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 16px;
-    }
-  }
-
-  .contact-info {
-    .contact-item {
-      display: flex;
-      align-items: center;
-      margin-bottom: 12px;
-      color: var(--text-secondary);
-
-      .anticon {
-        margin-right: 8px;
-        width: 16px;
-        color: var(--primary-color);
-      }
-
-      a {
-        color: var(--text-secondary);
-        text-decoration: none;
-
-        &:hover {
-          color: var(--primary-color);
-        }
-      }
-    }
-  }
-
-  .skills-section {
-    h4 {
-      margin-bottom: 12px;
-      color: var(--text-color);
-    }
-
-    .skills-tags {
-      .ant-tag {
-        margin-bottom: 8px;
-      }
-    }
-  }
-}
-
-/* 内容区域样式 */
-.content-area {
-  .ant-card {
-    margin-bottom: 24px;
-
-    .ant-card-head-title {
-      font-weight: 600;
-    }
-  }
-}
-
-/* 关于我卡片样式 */
-.about-card {
-  .about-content {
-    p {
-      margin-bottom: 16px;
-      line-height: 1.8;
-      color: var(--text-color);
-    }
-  }
-}
-
-/* 技术栈卡片样式 */
-.tech-stack-card {
-  .tech-category {
-    .category-title {
-      display: flex;
-      align-items: center;
-      margin-bottom: 12px;
-      color: var(--text-color);
-
-      .anticon {
-        margin-right: 8px;
-        color: var(--primary-color);
-      }
-    }
-
-    .tech-items {
-      .ant-tag {
-        margin-bottom: 8px;
-      }
-    }
-  }
-}
-
-/* 联系我卡片样式 */
-.contact-card {
-  .contact-intro {
-    margin-bottom: 24px;
-    line-height: 1.8;
-    color: var(--text-color);
-  }
-}
-
-/* 响应式设计 */
-@media (max-width: 992px) {
-  .profile-card {
-    position: static;
-    margin-bottom: 24px;
-  }
-}
-
-@media (max-width: 576px) {
-  .tech-category {
-    margin-bottom: 24px;
-  }
+.about { max-width: 880px; width: 100%; }
+.about-letter { padding: 56px 64px 32px; border-radius: 16px; background: #fff; box-shadow: var(--paper-shadow); }
+.letter-heading { padding-bottom: 32px; border-bottom: 1px solid var(--border-color); }
+.letter-heading h1 { margin: 0 0 16px; color: var(--text-color); font: 600 32px/1.5 'NotoSansSC', sans-serif; letter-spacing: -.025em; }
+.letter-heading p { margin: 0; font-size: 14px; line-height: 1.9; color: #64738d; }
+.letter-body { padding: 32px 0 40px; color: #465570; font-size: 15px; line-height: 2; overflow-wrap: anywhere; }
+.letter-body p { margin: 0 0 20px; }
+.letter-body h2 { margin: 36px 0 16px; color: var(--text-color); font-size: 18px; line-height: 1.6; font-weight: 600; }
+.letter-body p a { color: #4c608c; text-decoration: underline; text-underline-offset: 4px; }
+.letter-topics nav { display: grid; }
+.letter-topics a { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px 0; border-bottom: 1px solid #e4e8f1; color: #52678f; font-size: 14px; line-height: 1.8; }
+.letter-topics a > .anticon { flex-shrink: 0; }
+.letter-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 24px; border-top: 1px solid var(--border-color); font-size: 13px; color: #64738d; }
+.letter-footer a { display: inline-flex; align-items: center; gap: 16px; min-height: 44px; color: #52678f; }
+@media (hover: hover) and (pointer: fine) { .about-letter a:hover { color: #344a74; } }
+@media (max-width: 700px) {
+  .about-letter { padding: 32px 24px 20px; }
+  .letter-heading h1 { font-size: 28px; }
+  .letter-body { padding: 24px 0; }
+  .letter-heading { padding-bottom: 24px; }
 }
 </style>

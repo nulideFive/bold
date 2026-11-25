@@ -37,16 +37,17 @@ export default {
 <style lang="less">
 .layout {
   min-height: 100vh;
+  background: radial-gradient(ellipse at 12% 8%, #e4edff 0%, transparent 55%), radial-gradient(ellipse at 94% 40%, #eee8f6 0%, transparent 50%), #f6f8fc;
 }
 
 .header {
-  position: fixed;
+  position: relative;
   z-index: 1000;
   width: 100%;
   background: transparent;
   padding: 0 !important;
-  height: 72px !important;
-  line-height: 72px !important;
+  height: auto !important;
+  line-height: normal !important;
 }
 
 /* AI对话全屏时隐藏header和滚动条 */
@@ -62,13 +63,14 @@ body.ai-fullscreen-active .header {
 }
 
 .content {
-  margin-top: 72px;
-  padding: 24px;
-  min-height: calc(100vh - 72px - 70px);
+  padding: 0 32px;
+  flex: 1;
 }
 
 .footer {
   text-align: center;
-  background: #f0f2f5;
+  background: transparent;
+  border-top: 1px solid var(--border-color);
+  padding: 24px;
 }
 </style>

@@ -3,7 +3,7 @@
     <div class="container">
       <a-row justify="center">
         <a-col>
-          <p>&copy; 2024 个人博客. 基于 Vue3 + Ant Design Vue 构建</p>
+          <p>个人博客 · 记录所学，分享所想</p>
         </a-col>
       </a-row>
     </div>
@@ -18,7 +18,7 @@ export default {
 
 <style lang="less" scoped>
 .footer-container {
-  padding: 20px 0;
+  padding: 8px 0;
   color: var(--text-secondary);
   
   p {
