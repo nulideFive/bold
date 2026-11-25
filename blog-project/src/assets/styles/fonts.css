@@ -1,0 +1,30 @@
+/* 自定义字体样式 */
+
+@font-face {
+  font-family: 'NotoSansSC';
+  src: url('../fonts/NotoSansSCForSite.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap; /* 优化字体加载性能 */
+}
+
+/* 字体使用类 */
+.font-noto {
+  font-family: 'NotoSansSC', sans-serif;
+}
+
+/* 如果需要不同字重的变体 */
+.font-noto-bold {
+  font-family: 'NotoSansSC', sans-serif;
+  font-weight: bold;
+}
+
+.font-noto-light {
+  font-family: 'NotoSansSC', sans-serif;
+  font-weight: 300;
+}
+
+/* 字体回退方案 */
+.font-noto-fallback {
+  font-family: 'NotoSansSC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}

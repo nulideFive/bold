@@ -1,0 +1,16 @@
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "18"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  VITE_DEEPSEEK_API_KEY = ""
+  VITE_APP_TITLE = "个人博客"
+  VITE_APP_DESCRIPTION = "基于Vue3构建的现代化个人博客系统"

@@ -1,0 +1,28 @@
+{
+  "name": "blog-project",
+  "version": "1.0.0",
+  "description": "Personal blog built with Vue3 + Ant Design Vue",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ant-design/icons-vue": "^7.0.0",
+    "ant-design-vue": "^4.0.0",
+    "dayjs": "^1.11.0",
+    "markdown-it": "^13.0.0",
+    "pinia": "^2.1.0",
+    "prismjs": "^1.29.0",
+    "vue": "^3.3.0",
+    "vue-router": "^4.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.2.0",
+    "less": "^4.1.0",
+    "terser": "^5.44.1",
+    "vite": "^4.4.0",
+    "vite-plugin-prismjs": "^0.0.11"
+  }
+}
