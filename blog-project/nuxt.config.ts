@@ -16,6 +16,6 @@ export default defineNuxtConfig({
       meta: [{ name: 'description', content: '匠匠的个人博客，记录所学，分享所想。' }]
     }
   },
-  runtimeConfig: { deepseekApiKey: '' },
+  runtimeConfig: { deepseekApiKey: '', databaseUrl: '', blogPublishToken: '' },
   vite: { ssr: { noExternal: ['ant-design-vue', '@ant-design/icons-vue'] } }
 })

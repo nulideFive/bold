@@ -241,7 +241,7 @@ export default {
     
     // 初始化 Markdown 解析器
     const md = new MarkdownIt({
-      html: true, // 允许 HTML 标签
+      html: false,
       linkify: true, // 自动转换 URL 为链接
       typographer: true, // 启用智能引号和其他排版功能
       highlight: function (str, lang) {

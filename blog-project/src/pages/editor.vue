@@ -174,6 +174,14 @@
         <div v-if="!showPreview" class="preview-paused"><h3>留一点空间，专心写作。</h3><p>打开右上角的开关，即可继续预览。</p></div>
       </div>
     </div>
+    <a-modal v-if="articleStore.databaseEnabled" :open="showPublishDialog" title="确认发布" ok-text="发布" cancel-text="取消"
+      :confirm-loading="publishing" :closable="!publishing" :mask-closable="!publishing" :keyboard="!publishing"
+      :cancel-button-props="{ disabled: publishing }" @ok="publishToDatabase" @cancel="closePublishDialog">
+      <form @submit.prevent="publishToDatabase">
+        <label for="publish-token">站长发布口令</label>
+        <a-input-password id="publish-token" v-model:value="publishToken" autocomplete="off" :disabled="publishing" />
+      </form>
+    </a-modal>
   </div>
 </template>
 
@@ -222,6 +230,10 @@ export default {
     useHead({ title: '写文章 · 匠匠的博客' })
     const router = useRouter()
     const articleStore = useArticleStore()
+    const publishToken = ref('')
+    const showPublishDialog = ref(false)
+    const publishing = ref(false)
+    let lastPublish
     const textareaRef = ref(null)
     const showPreview = ref(true)
     
@@ -252,7 +264,7 @@ export default {
     
     // 初始化 Markdown 解析器
     const md = new MarkdownIt({
-      html: true,
+      html: false,
       linkify: true,
       typographer: true,
       highlight: function (str, lang) {
@@ -546,7 +558,49 @@ npm run build`
     }
     
     // 发布文章
-    const publishArticle = () => {
+    const finishPublishing = async () => {
+      message.success('文章发布成功')
+      await router.push('/articles')
+    }
+
+    const closePublishDialog = () => {
+      showPublishDialog.value = false
+      publishToken.value = ''
+    }
+
+    const publishToDatabase = async () => {
+      if (publishing.value) return
+      if (!publishToken.value) {
+        message.warning('请输入站长发布口令')
+        return
+      }
+      publishing.value = true
+      try {
+        const { title, content, category, excerpt, tags } = articleForm.value
+        const body = { title, content, category, excerpt, tags }
+        const signature = JSON.stringify(body)
+        if (lastPublish?.signature !== signature) {
+          lastPublish = { signature, id: `p-${crypto.randomUUID()}` }
+        }
+        const published = await $fetch('/api/articles', {
+          method: 'POST',
+          body: { id: lastPublish.id, ...body },
+          headers: { Authorization: `Bearer ${publishToken.value}` }
+        })
+        articleStore.addArticle(published)
+        closePublishDialog()
+      } catch (error) {
+        if (error?.statusCode === 401) message.error('发布口令不正确')
+        else if (error?.statusCode === 400) message.error('请检查标题、正文、分类和标签的长度')
+        else message.error('暂时无法发布，请稍后重试')
+        return
+      } finally {
+        publishing.value = false
+      }
+      await finishPublishing()
+    }
+
+    const publishArticle = async () => {
       // 验证表单
       if (!articleForm.value.title.trim()) {
         message.warning('请输入文章标题')
@@ -563,7 +617,11 @@ npm run build`
         return
       }
       
-      // 模拟发布
+      if (articleStore.databaseEnabled) {
+        showPublishDialog.value = true
+        return
+      }
+
       const newArticle = {
         id: Date.now().toString(),
         ...articleForm.value,
@@ -574,18 +632,16 @@ npm run build`
         readTime: Math.ceil(articleForm.value.content.length / 500) // 简单估算阅读时间
       }
       
-      // 获取现有文章
-      const existingArticles = JSON.parse(localStorage.getItem('publishedArticles') || '[]')
-      existingArticles.unshift(newArticle)
-      localStorage.setItem('publishedArticles', JSON.stringify(existingArticles))
-      articleStore.initArticles()
-      
-      message.success('文章发布成功！')
-      
-      // 跳转到文章列表或详情页
-      setTimeout(() => {
-        router.push('/articles')
-      }, 1000)
+      try {
+        const existingArticles = articleStore.loadPublishedArticles()
+        existingArticles.unshift(newArticle)
+        localStorage.setItem('publishedArticles', JSON.stringify(existingArticles))
+        articleStore.initArticles()
+      } catch {
+        message.error('无法写入当前浏览器的存储')
+        return
+      }
+      await finishPublishing()
     }
     
     onMounted(() => {
@@ -617,7 +673,13 @@ npm run build`
       testCodeBlock,
       onContentChange,
       saveDraft,
-      publishArticle
+      publishArticle,
+      articleStore,
+      publishToken,
+      showPublishDialog,
+      publishing,
+      publishToDatabase,
+      closePublishDialog
     }
   }
 }

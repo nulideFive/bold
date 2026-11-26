@@ -8,6 +8,7 @@
     "build": "nuxt build",
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
+    "migrate:db": "node scripts/migrate-db.mjs",
     "postinstall": "nuxt prepare",
     "test": "node --test tests/*.test.mjs",
     "typecheck": "nuxt typecheck"
@@ -19,6 +20,7 @@
     "dayjs": "^1.11.0",
     "markdown-it": "^14.3.3",
     "nuxt": "^4.7.0",
+    "pg": "^8.23.1",
     "pinia": "^4.1.0",
     "prismjs": "^1.29.0",
     "vue": "^3.5.46",

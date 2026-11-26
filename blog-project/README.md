@@ -30,10 +30,12 @@ npm start
 - `src/plugins/`：UI 样式与客户端初始化
 - `server/api/chat.post.js`：AI 助手服务端代理
 
-文章目前来自 `src/mock/articles.js` 与当前浏览器的 localStorage。迁移未增加数据库或多人发布能力；本地文章只在原浏览器可见，公开内容需要后续接入持久内容源。
+文章来自 PostgreSQL。未配置 `NUXT_DATABASE_URL` 时，开发环境回退到 `src/mock/articles.js` 与浏览器 localStorage。数据库配置后，运行 `npm run migrate:db` 创建表并导入内置文章。
 
 ## AI 助手
 
 在本地 `.env` 或部署平台配置 `NUXT_DEEPSEEK_API_KEY`，不要使用 `VITE_` 前缀暴露密钥。密钥只由服务端读取；未配置时接口返回 503，其他页面仍可正常使用。公开部署启用此付费接口前应接入身份验证和请求限流。
+
+PostgreSQL 使用服务端变量 `NUXT_DATABASE_URL`。要启用公开文章发布，请同时设置 `NUXT_BLOG_PUBLISH_TOKEN`，然后在编辑器的发布对话框里输入相同的口令。草稿和旧的本地文章仍保存在各自的浏览器里。
 
 部署见 [DEPLOYMENT.md](DEPLOYMENT.md)。

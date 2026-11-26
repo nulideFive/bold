@@ -4,6 +4,7 @@ import { mockArticles } from '../mock/articles.js'
 
 export const useArticleStore = defineStore('article', () => {
   const articles = ref(mockArticles.map(article => ({ ...article, tags: [...article.tags] })))
+  const databaseEnabled = ref(false)
   const currentArticle = ref(null)
   const searchKeyword = ref('')
   const selectedCategory = ref('')
@@ -78,13 +79,15 @@ export const useArticleStore = defineStore('article', () => {
   }
 
   const addArticle = (article) => {
-    articles.value.unshift(article)
+    articles.value = [article, ...articles.value.filter(item => item.id !== article.id)]
   }
 
   const initArticles = () => {
     // 合并模拟数据和本地发布的文章
     const publishedArticles = loadPublishedArticles()
-    const allArticles = [...publishedArticles, ...articles.value, ...mockArticles]
+    const allArticles = databaseEnabled.value
+      ? [...articles.value, ...publishedArticles]
+      : [...publishedArticles, ...articles.value, ...mockArticles]
     
     // 去重并按日期排序
     const uniqueArticles = allArticles.reduce((acc, current) => {
@@ -100,6 +103,7 @@ export const useArticleStore = defineStore('article', () => {
 
   return {
     articles,
+    databaseEnabled,
     currentArticle,
     searchKeyword,
     selectedCategory,
