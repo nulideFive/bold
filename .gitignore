@@ -16,6 +16,7 @@ coverage/
 .vscode/
 .env
 .env.*
+!.env.example
 *.local
 *.log
 logs/
@@ -24,6 +25,9 @@ logs/
 *.sqlite
 *.sqlite3
 *.sqlite3-*
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
 *.pem
 *.key
 *.p12
